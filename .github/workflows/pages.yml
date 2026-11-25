@@ -1,5 +1,5 @@
 name: CI and GitHub Pages
-
+ 
 on:
   push:
     branches: [master]
