@@ -6,6 +6,8 @@
   const connectButton = document.getElementById('connect-button');
   const sendButton = document.getElementById('send-button');
   const messageInput = document.getElementById('message');
+  const sendHexInput = document.getElementById('send-hex');
+  const receiveHexInput = document.getElementById('receive-hex');
   const status = document.getElementById('status');
   const deviceName = document.getElementById('device-name');
   const terminal = document.getElementById('terminal');
@@ -20,6 +22,28 @@
     terminal.scrollTop = terminal.scrollHeight;
   }
 
+  function parseHex(input) {
+    const trimmed = input.trim();
+    if (!trimmed) return new Uint8Array();
+
+    const bytes = [];
+    for (const token of trimmed.split(/[\s,]+/)) {
+      const hex = token.replace(/^0x/i, '');
+      if (!/^(?:[0-9a-f]{2})+$/i.test(hex)) {
+        throw new Error('Enter hex bytes as pairs, for example "01 A0 FF".');
+      }
+      for (let offset = 0; offset < hex.length; offset += 2) {
+        bytes.push(Number.parseInt(hex.slice(offset, offset + 2), 16));
+      }
+    }
+    return Uint8Array.from(bytes);
+  }
+
+  function formatHex(data) {
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+  }
+
   function setConnected(connected) {
     status.textContent = connected ? 'Connected' : 'Not connected';
     status.dataset.connected = String(connected);
@@ -29,6 +53,10 @@
   }
 
   function handleNotification(event) {
+    if (receiveHexInput.checked) {
+      writeTerminal(`[HEX] ${formatHex(event.target.value)}\n`);
+      return;
+    }
     const text = decoder.decode(event.target.value, { stream: true });
     writeTerminal(text);
   }
@@ -67,8 +95,21 @@
       throw new Error('Connect to a NUS device before sending a message.');
     }
 
-    const suffix = document.getElementById('append-newline').checked ? '\n' : '';
-    const data = encoder.encode(messageInput.value + suffix);
+    const appendNewline = document.getElementById('append-newline').checked;
+    const suffix = appendNewline ? '\n' : '';
+    let data;
+    if (sendHexInput.checked) {
+      const payload = parseHex(messageInput.value);
+      if (appendNewline) {
+        data = new Uint8Array(payload.length + 1);
+        data.set(payload);
+        data[payload.length] = 0x0a;
+      } else {
+        data = payload;
+      }
+    } else {
+      data = encoder.encode(messageInput.value + suffix);
+    }
     const write = async (chunk) => {
       if (rxCharacteristic.properties.writeWithoutResponse &&
           typeof rxCharacteristic.writeValueWithoutResponse === 'function') {
@@ -90,7 +131,9 @@
     for (let offset = 0; offset < data.length; offset += 20) {
       await write(data.slice(offset, offset + 20));
     }
-    writeTerminal(`> ${messageInput.value}${suffix}`);
+    writeTerminal(sendHexInput.checked
+      ? `> HEX: ${formatHex(data)}\n`
+      : `> ${messageInput.value}${suffix}`);
     messageInput.value = '';
   }
 

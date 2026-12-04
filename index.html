@@ -88,7 +88,7 @@
   <header>
     <div class="eyebrow">Bluetooth Low Energy</div>
     <h1>Nordic UART Console</h1>
-    <p>Connect to a device running the Nordic UART Service (NUS) to send and receive text over Bluetooth LE.</p>
+    <p>Connect to a device running the Nordic UART Service (NUS) to send and receive data over Bluetooth LE.</p>
   </header>
 
   <section class="card connection" aria-label="Bluetooth connection">
@@ -102,17 +102,22 @@
   <section class="card" aria-labelledby="send-heading">
     <h2 id="send-heading">Send</h2>
     <label for="message">Message</label>
-    <textarea id="message" placeholder="Type a message to send over NUS..." disabled></textarea>
+    <textarea id="message" placeholder="Type text or enter hex bytes to send over NUS..." disabled></textarea>
     <div class="send-options">
-      <label><input id="append-newline" type="checkbox" checked> Append newline</label>
+      <div>
+        <label><input id="send-hex" type="checkbox"> Send as hex</label>
+        <label><input id="append-newline" type="checkbox" checked> Append newline</label>
+      </div>
       <button class="primary" id="send-button" type="button" disabled>Send message</button>
     </div>
+    <p class="hint">Hex input accepts bytes such as <code>01 A0 FF</code> or <code>01A0FF</code>. Append newline adds a line-feed byte.</p>
     <p class="hint">The device chooser lists nearby Bluetooth devices without filtering by advertised name.</p>
   </section>
 
   <section class="card" aria-labelledby="terminal-heading">
     <div class="terminal-heading">
       <h2 id="terminal-heading">Received data</h2>
+      <label><input id="receive-hex" type="checkbox"> Display as hex</label>
       <button id="clear-button" type="button">Clear</button>
     </div>
     <pre id="terminal" aria-live="polite"></pre>

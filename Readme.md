@@ -4,7 +4,9 @@ This web app connects to devices that expose the [Nordic UART Service (NUS)](htt
 
 ## Use the console
 
-Open the [live demo](https://f1rst1.github.io/cloudpets-web-bluetooth/) in a Web Bluetooth-compatible browser (for example, Chrome or Edge) over HTTPS. Select **Connect device**, choose a nearby device, and send or receive text. The chooser does not filter devices by name; the selected device must provide the Nordic UART Service.
+Open the [live demo](https://f1rst1.github.io/cloudpets-web-bluetooth/) in a Web Bluetooth-compatible browser (for example, Chrome or Edge) over HTTPS. Select **Connect device**, choose a nearby device, and send or receive data. The chooser does not filter devices by name; the selected device must provide the Nordic UART Service.
+
+By default, the console sends and displays text. Select **Send as hex** to enter bytes as pairs, either separated (for example, `01 A0 FF`) or joined (`01A0FF`). Invalid or odd-length byte values are rejected. **Display as hex** shows each received notification as uppercase, space-separated bytes. **Append newline** also applies in hex mode and appends the line-feed byte `0A`.
 
 The page uses these standard NUS UUIDs:
 

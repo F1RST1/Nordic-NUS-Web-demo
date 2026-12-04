@@ -96,4 +96,21 @@ test('connects without a device-name filter and sends/receives NUS data', async 
   const notification = new TextEncoder().encode('received');
   notificationListener({ target: { value: new DataView(notification.buffer) } });
   assert.match(getElement('terminal').textContent, /received/);
+
+  getElement('send-hex').checked = true;
+  getElement('message').value = '01 A0, FF';
+  await getElement('send-button').listeners.click();
+  assert.deepEqual(writes.slice(-1)[0], [1, 160, 255, 10]);
+  assert.match(getElement('terminal').textContent, /> HEX: 01 A0 FF 0A/);
+
+  const writeCount = writes.length;
+  getElement('message').value = '01 G0';
+  await getElement('send-button').listeners.click();
+  assert.equal(writes.length, writeCount);
+  assert.match(getElement('terminal').textContent, /\[Send error\].*hex bytes/);
+
+  getElement('receive-hex').checked = true;
+  const hexNotification = new Uint8Array([0, 127, 255]);
+  notificationListener({ target: { value: new DataView(hexNotification.buffer) } });
+  assert.match(getElement('terminal').textContent, /\[HEX\] 00 7F FF/);
 });
