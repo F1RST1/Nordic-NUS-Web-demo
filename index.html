@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Connect to Nordic UART Service devices over Bluetooth LE.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./static/icon-192.png" type="image/png">
   <title>Nordic UART Console</title>
   <style>
     :root {
@@ -76,6 +79,7 @@
     }
     .terminal-heading { display: flex; align-items: center; justify-content: space-between; }
     .hint { margin-bottom: 0; font-size: .85rem; }
+    #install-button { margin-top: 12px; }
     @media (max-width: 520px) {
       body { padding: 24px 14px; }
       .connection { align-items: flex-start; flex-direction: column; }
@@ -89,6 +93,7 @@
     <div class="eyebrow">Bluetooth Low Energy</div>
     <h1>Nordic UART Console</h1>
     <p>Connect to a device running the Nordic UART Service (NUS) to send and receive data over Bluetooth LE.</p>
+    <button id="install-button" type="button" hidden>Install app</button>
   </header>
 
   <section class="card connection" aria-label="Bluetooth connection">
@@ -124,5 +129,6 @@
   </section>
 
   <script src="static/nus.js"></script>
+  <script src="static/pwa.js"></script>
 </body>
 </html>

@@ -28,7 +28,8 @@ jobs:
         run: |
           mkdir -p _site/static
           cp index.html _site/index.html
-          cp static/nus.js _site/static/nus.js
+          cp manifest.webmanifest service-worker.js _site/
+          cp static/nus.js static/pwa.js static/icon-192.png static/icon-512.png _site/static/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
