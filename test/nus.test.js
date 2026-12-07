@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-test('connects without a device-name filter and sends/receives NUS data', async () => {
+test('connects with an optional device-name prefix and sends/receives NUS data', async () => {
   const elements = new Map();
   function getElement(id) {
     if (!elements.has(id)) {
@@ -50,6 +50,9 @@ test('connects without a device-name filter and sends/receives NUS data', async 
     name: 'Test NUS device',
     gatt: {
       connected: false,
+      disconnect() {
+        this.connected = false;
+      },
       async connect() {
         this.connected = true;
         return {
@@ -113,4 +116,14 @@ test('connects without a device-name filter and sends/receives NUS data', async 
   const hexNotification = new Uint8Array([0, 127, 255]);
   notificationListener({ target: { value: new DataView(hexNotification.buffer) } });
   assert.match(getElement('terminal').textContent, /\[HEX\] 00 7F FF/);
+
+  await getElement('connect-button').listeners.click();
+  getElement('name-prefix').value = '  Nordic  ';
+  await getElement('connect-button').listeners.click();
+  assert.equal('acceptAllDevices' in requestOptions, false);
+  assert.equal(requestOptions.filters.length, 1);
+  assert.equal(requestOptions.filters[0].namePrefix, 'Nordic');
+  assert.deepEqual(Array.from(requestOptions.optionalServices), [
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+  ]);
 });

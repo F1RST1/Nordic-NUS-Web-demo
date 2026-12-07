@@ -30,10 +30,14 @@
     .eyebrow { color: #007acc; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
     .card { margin-top: 24px; padding: 20px; border: 1px solid #d4d4d4; border-radius: 8px; background: #fff; }
     .connection { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .connection > div { flex: 1; }
     .device-name { margin-top: 6px; font-size: 1.1rem; font-weight: 650; }
     .status { color: #616161; font-size: .9rem; }
+    .device-filter { margin-top: 16px; }
+    .device-filter label { display: block; margin-bottom: 6px; }
+    .device-filter input { width: min(100%, 360px); min-height: 42px; padding: 8px 10px; border: 1px solid #c8c8c8; border-radius: 4px; }
     .status[data-connected="true"] { color: #16825d; }
-    button, textarea { font: inherit; }
+    button, textarea, input { font: inherit; }
     button {
       min-height: 42px;
       padding: 9px 16px;
@@ -100,6 +104,11 @@
     <div>
       <div class="status" id="status" role="status" data-connected="false">Not connected</div>
       <div class="device-name" id="device-name">No device selected</div>
+      <div class="device-filter">
+        <label for="name-prefix">Device name prefix (optional)</label>
+        <input id="name-prefix" type="text" autocomplete="off" placeholder="e.g. Nordic">
+        <p class="hint">Leave blank to show all nearby devices.</p>
+      </div>
     </div>
     <button class="primary" id="connect-button" type="button">Connect device</button>
   </section>
@@ -116,7 +125,6 @@
       <button class="primary" id="send-button" type="button" disabled>Send message</button>
     </div>
     <p class="hint">Hex input accepts bytes such as <code>01 A0 FF</code> or <code>01A0FF</code>. Append newline adds a line-feed byte.</p>
-    <p class="hint">The device chooser lists nearby Bluetooth devices without filtering by advertised name.</p>
   </section>
 
   <section class="card" aria-labelledby="terminal-heading">

@@ -4,6 +4,7 @@
   const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 
   const connectButton = document.getElementById('connect-button');
+  const namePrefixInput = document.getElementById('name-prefix');
   const sendButton = document.getElementById('send-button');
   const messageInput = document.getElementById('message');
   const sendHexInput = document.getElementById('send-hex');
@@ -72,10 +73,11 @@
       throw new Error('Web Bluetooth is unavailable. Use a supported browser such as Chrome over HTTPS.');
     }
 
-    device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: [NUS_SERVICE]
-    });
+    const namePrefix = namePrefixInput.value.trim();
+    const requestOptions = namePrefix
+      ? { filters: [{ namePrefix }], optionalServices: [NUS_SERVICE] }
+      : { acceptAllDevices: true, optionalServices: [NUS_SERVICE] };
+    device = await navigator.bluetooth.requestDevice(requestOptions);
     device.addEventListener('gattserverdisconnected', handleDisconnect);
     deviceName.textContent = device.name || 'Unnamed BLE device';
 
