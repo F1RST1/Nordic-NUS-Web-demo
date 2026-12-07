@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nordic-uart-console-v1';
+const CACHE_NAME = 'nordic-uart-console-v2';
 const APP_SHELL = [
   './',
   './index.html',

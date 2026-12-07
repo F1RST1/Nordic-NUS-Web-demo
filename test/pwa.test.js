@@ -61,3 +61,38 @@ test('service worker serves the app shell when a navigation is offline', async (
   assert.equal(await response, fallbackPage);
   assert.equal(matchedUrls[1], './index.html');
 });
+
+test('service worker activation removes the previous app-shell cache', async () => {
+  const listeners = {};
+  const deletedCaches = [];
+  const context = {
+    caches: {
+      async keys() {
+        return ['nordic-uart-console-v1'];
+      },
+      async delete(cacheName) {
+        deletedCaches.push(cacheName);
+      }
+    },
+    self: {
+      addEventListener(type, listener) {
+        listeners[type] = listener;
+      },
+      clients: {
+        async claim() {}
+      }
+    }
+  };
+  const source = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  vm.runInNewContext(source, context);
+
+  let activation;
+  listeners.activate({
+    waitUntil(promise) {
+      activation = promise;
+    }
+  });
+  await activation;
+
+  assert.deepEqual(deletedCaches, ['nordic-uart-console-v1']);
+});
